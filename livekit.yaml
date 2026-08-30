@@ -1,0 +1,33 @@
+# LiveKit Production Configuration
+
+port: PORT
+
+redis:
+  address: IP:REDIS_PORT
+  username: REDIS_USERNAME
+  password: REDIS_PASSWORD
+
+rtc:
+  # UDP media ports
+  port_range_start: RANGE_START
+  port_range_end: RANGE_END
+
+  # TCP fallback
+  tcp_port: FALLBACK_PORT
+
+  # Automatically discover public IP
+  use_external_ip: false
+  node_ip: PUBLIC_IP
+
+keys:
+  KEY: SECRET
+
+logging:
+  level: info
+  pion_level: error
+  json: true
+
+room:
+  auto_create: true
+  empty_timeout: 300
+  departure_timeout: 20
