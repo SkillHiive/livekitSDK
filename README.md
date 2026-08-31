@@ -44,9 +44,9 @@ This configuration is deployed as part of the SkillHiive infrastructure. The Liv
 
 ## Related Repositories
 
-- **[SkillHiive Web](../web)** — Browser client integrating LiveKit for live sessions
-- **SkillHiive Mobile** — Native mobile client with LiveKit integration
-- **SkillHiive API** — Backend service that generates LiveKit access tokens
+- **[SkillHiive Web](https://github.com/skillhiive/web)** — Browser client integrating LiveKit for live sessions
+- **[SkillHiive Mobile](https://github.com/skillhiive/mobile)** — Native mobile client with LiveKit integration
+- **[SkillHiive API](https://github.com/skillhiive/backend)** — Backend service that generates LiveKit access tokens
 
 ## Security Notes
 
