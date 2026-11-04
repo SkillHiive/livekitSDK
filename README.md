@@ -1,60 +1,84 @@
-# SkillHiive LiveKit Wrapper
+# SkillHive LiveKit SDK
 
-LiveKit server configuration and deployment assets for **SkillHiive**'s real-time communication infrastructure.
+LiveKit Server Configuration for SkillHive - Single YAML, Docker Compose deployed.
 
-This repository contains the production configuration for the LiveKit SFU (Selective Forwarding Unit) that powers live audio/video rooms, streaming, and real-time collaboration features across SkillHiive Web and SkillHiive Mobile.
+## Quick Start
 
-## Purpose
+```bash
+# Copy example env
+cp .env.example .env
 
-SkillHiive uses LiveKit for:
-- Live learning sessions and workshops
-- Real-time collaboration in community spaces
-- Audio/video communication between learners and mentors
-- Screen sharing and presentation streaming
+# Edit .env with your values
+# Then deploy:
+docker compose up -d
+```
 
 ## Configuration
 
-The primary configuration file is `livekit.yaml` which defines:
+All configuration is in `livekit.yaml`. Environment variables in `.env` are substituted at runtime.
 
-- **Port & Network** — Server port, Redis address for clustering, UDP/TCP media port ranges
-- **Authentication** — API keys and secrets for room access control
-- **Room Behavior** — Auto-creation, empty room timeouts, participant departure handling
-- **Logging** — Structured JSON logging with configurable levels
+### Phase 1: Config Hardening ✅
+- Room participant limit (12 max)
+- Simulcast for adaptive bitrate
+- TURN server for restrictive NATs
+- Codec preferences (VP8/VP9/opus)
 
-All sensitive values (IP addresses, passwords, secrets) are parameterized and should be provided via environment variables or a secrets manager at deployment time.
+### Phase 2: Observability (planned)
+- Prometheus metrics on :9090/metrics
+- Webhook callbacks to Backstage
+- Structured JSON logging
+- Health check endpoint on :7881/health
+
+### Phase 3: Scale Hardening (planned)
+- Resource limits (2 CPU, 4Gi RAM)
+- Redis clustering
+- Load balancer config docs
+
+### Phase 4: Advanced Features (planned)
+- Egress (recording to S3)
+- Ingress (RTMP/SIP ingest)
+- Analytics export
 
 ## Deployment
 
-This configuration is deployed as part of the SkillHiive infrastructure. The LiveKit server runs independently and is accessed by both the Web and Mobile clients via the LiveKit client SDKs.
+```bash
+# Ensure Tailscale network exists
+docker network create skillhiive-tailnet --driver=bridge --opt com.docker.network.driver.mtu=1500
 
-### Environment Variables Required
+# Deploy
+docker compose up -d
 
-| Variable | Description |
-|----------|-------------|
-| `PORT` | LiveKit server port (default 7880) |
-| `IP` | Redis host address |
-| `REDIS_PORT` | Redis port (default 6379) |
-| `REDIS_USERNAME` | Redis username (if auth enabled) |
-| `REDIS_PASSWORD` | Redis password |
-| `RANGE_START` | UDP port range start for media |
-| `RANGE_END` | UDP port range end for media |
-| `FALLBACK_PORT` | TCP fallback port |
-| `PUBLIC_IP` | Server's public IP address |
-| `KEY` / `SECRET` | API key pair for room token generation |
+# Check health
+curl http://localhost:7881/health
+curl http://localhost:9090/metrics
+```
 
-## Related Repositories
+## TURN Server
 
-- **[SkillHiive Web](https://github.com/skillhiive/web)** — Browser client integrating LiveKit for live sessions
-- **[SkillHiive Mobile](https://github.com/skillhiive/mobile)** — Native mobile client with LiveKit integration
-- **[SkillHiive API](https://github.com/skillhiive/backend)** — Backend service that generates LiveKit access tokens
+The TURN server (coturn) runs as a separate container. Configure in `.env`:
 
-## Security Notes
+```bash
+TURNSERVER_CREDENTIAL=your_turn_password
+```
 
-- Never commit actual secrets to this repository
-- Rotate API keys periodically
-- Restrict Redis access to trusted networks only
-- Use TLS in production (configure reverse proxy/load balancer)
+## Webhook Integration
+
+Configure webhook endpoint in `livekit.yaml`:
+
+```yaml
+webhook:
+  urls:
+    - "https://api.skillhiive.com/v1/livekit/webhook"
+  events:
+    - "room_started"
+    - "room_finished"
+    - "participant_joined"
+    - "participant_left"
+    - "track_published"
+    - "track_unpublished"
+  api_key: "LIVEKIT_WEBHOOK_API_KEY"
+```
 
 ## License
 
-AGPLv3 — consistent with the SkillHiive platform license.
+MIT

@@ -19,6 +19,28 @@ rtc:
   use_external_ip: false
   node_ip: PUBLIC_IP
 
+  # Phase 1: Config Hardening
+  simulcast: true  # Enable simulcast for adaptive bitrate
+  turn:
+    - urls: "turn:turn.skillhiive.com:3478?transport=udp"
+      username: "skillhiive"
+      credential: "TURNSERVER_CREDENTIAL"
+    - urls: "turn:turn.skillhiive.com:3478?transport=tcp"
+      username: "skillhiive"
+      credential: "TURNSERVER_CREDENTIAL"
+  codec:
+    - name: "VP8"
+      mime_type: "video/VP8"
+      simulcast: true
+    - name: "VP9"
+      mime_type: "video/VP9"
+      simulcast: true
+    - name: "H264"
+      mime_type: "video/H264"
+      simulcast: false  # H264 doesn't support simulcast well
+    - name: "opus"
+      mime_type: "audio/opus"
+
 keys:
   KEY: SECRET
 
@@ -26,8 +48,38 @@ logging:
   level: info
   pion_level: error
   json: true
+  format: json
+  output: stdout
 
 room:
   auto_create: true
   empty_timeout: 300
   departure_timeout: 20
+  max_participants: 12  # Enforce at SFU level (matches token server limit)
+
+# Phase 2: Observability
+prometheus:
+  port: 9090
+  path: "/metrics"
+
+webhook:
+  urls:
+    - "https://api.skillhiive.com/v1/livekit/webhook"
+  events:
+    - "room_started"
+    - "room_finished"
+    - "participant_joined"
+    - "participant_left"
+    - "track_published"
+    - "track_unpublished"
+  api_key: "LIVEKIT_WEBHOOK_API_KEY"
+
+# Phase 3: Scale Hardening
+limit:
+  cpu: "2000m"
+  memory: "4Gi"
+  file_descriptors: 100000
+
+health:
+  port: 7881
+  path: "/health"

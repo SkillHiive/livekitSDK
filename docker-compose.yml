@@ -1,0 +1,47 @@
+# docker-compose.yml
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    ports:
+      - "7880:7880"   # Main
+      - "7881:7881"   # Health
+      - "9090:9090"   # Prometheus
+    environment:
+      - LIVEKIT_CONFIG_FILE=/etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:7881/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+    networks:
+      - skillhiive-tailnet
+
+  turn:
+    image: coturn/coturn:latest
+    command: >
+      -n -a -v
+      -u skillhiive:TURNSERVER_CREDENTIAL
+      -r skillhiive.com
+      -p 3478
+      -t 3478
+      --external-ip=PUBLIC_IP
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "5349:5349/udp"
+      - "5349:5349/tcp"
+    restart: unless-stopped
+    networks:
+      - skillhiive-tailnet
+
+networks:
+  skillhiive-tailnet:
+    external: true
