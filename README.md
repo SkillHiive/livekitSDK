@@ -81,4 +81,4 @@ webhook:
 
 ## License
 
-MIT
+GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See `LICENSE`. The SkillHiive name and logo are trademarks and are not covered by the code licence.
